@@ -68,7 +68,7 @@ Default capacity:
 
 1. Click **[Deploy to Render](https://render.com/deploy-template/api/github/start?template_repo=blinko)**.
 2. Authorize the Render GitHub App and choose where Render should fork this template.
-3. Review the Blueprint. You can leave `NEXTAUTH_URL` and `NEXT_PUBLIC_BASE_URL` blank for the initial deploy.
+3. Review the Blueprint. You do not need to set `NEXTAUTH_URL` or `NEXT_PUBLIC_BASE_URL` for the initial deploy.
 4. Click **Apply**. The first deploy usually takes a few minutes while Render pulls the image, creates Postgres, and starts Blinko.
 5. Open `https://<your-service>.onrender.com/health` and confirm it returns `{"status":"ok"}`.
 6. Open the `blinko` service URL after it is live and create your first account.
@@ -78,14 +78,14 @@ Default capacity:
 
 ### Required secrets
 
-**None for the initial deploy.** Render generates the auth secret and wires Postgres automatically. You only need to provide values if you use a custom domain or SSO.
+**None for the initial deploy.** Render generates the auth secret, wires Postgres automatically, and injects the public Render hostname at runtime. You only need to provide URL values if you use a custom domain or SSO.
 
 | Env var | What it is for | How to get it |
 |---------|----------------|---------------|
-| `NEXTAUTH_URL` | Canonical public URL for auth callbacks. Required for custom domains and most SSO setups. | Your Render service URL or custom domain, including `https://`. |
+| `NEXTAUTH_URL` | Canonical public URL for auth callbacks. Required for custom domains and most SSO setups. | Your custom domain, including `https://`. |
 | `NEXT_PUBLIC_BASE_URL` | Public base URL used by the frontend. | Usually the same value as `NEXTAUTH_URL`. |
 
-If these are blank, `entrypoint.sh` sets both to Render's `RENDER_EXTERNAL_URL` at runtime.
+For the default `onrender.com` URL, `entrypoint.sh` builds both values from Render's `RENDER_EXTERNAL_HOSTNAME` as `https://$RENDER_EXTERNAL_HOSTNAME.onrender.com`. If the hostname already contains a dot, the script uses it as-is.
 
 ### Auto-generated secrets
 
@@ -280,7 +280,7 @@ Not as written. The template uses a persistent disk and a paid Postgres plan. Yo
 
 ### Why is there a Dockerfile if Blinko already publishes an image?
 
-The wrapper lets the template set `NEXTAUTH_URL` and `NEXT_PUBLIC_BASE_URL` from Render's runtime URL when you leave those fields blank. It also gives you one place to pin the upstream image tag.
+The wrapper lets the template set `NEXTAUTH_URL` and `NEXT_PUBLIC_BASE_URL` from Render's runtime host. It also gives you one place to pin the upstream image tag.
 
 ### Where is my note data stored?
 
